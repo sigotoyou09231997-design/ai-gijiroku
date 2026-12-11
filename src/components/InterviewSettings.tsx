@@ -147,7 +147,7 @@ export default function InterviewSettings() {
     <section className="rounded-2xl border border-line bg-surface p-5 shadow-card">
       <h2 className="text-sm font-bold">面接モード</h2>
       <p className="mt-1 text-xs leading-relaxed text-muted">
-        録音画面の「種類」を「面接」（または「面談」を含む名前）にすると、面接官の質問に答え方を出します。
+        録音画面の「種類」で「面接」を選ぶと、面接官の質問に答え方を出します。
       </p>
       <p className="mt-2 flex items-start gap-1.5 rounded-lg bg-raised px-3 py-2 text-xs leading-relaxed text-muted">
         <Lock size={13} className="mt-0.5 shrink-0" aria-hidden />

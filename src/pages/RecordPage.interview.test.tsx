@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import RecordPage from "./RecordPage";
@@ -34,10 +34,22 @@ describe("録音画面の面接モード", () => {
   it("種類を「面接」にすると、面接の回答の欄が上に出て、いつもの「質問と回答案」は出さない", () => {
     renderPage();
     expect(screen.queryByRole("region", { name: "面接の回答" })).toBeNull();
-    fireEvent.change(screen.getByLabelText("種類"), { target: { value: "面接" } });
+    const kind = within(screen.getByRole("group", { name: "種類" }));
+    expect(kind.getByRole("button", { name: "通常の議事録" }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(kind.getByRole("button", { name: "面接" }));
+    expect(kind.getByRole("button", { name: "面接" }).getAttribute("aria-pressed")).toBe("true");
     expect(screen.getByRole("region", { name: "面接の回答" })).toBeTruthy();
     expect(screen.queryByText("あなたへの質問と回答案")).toBeNull();
     expect(screen.getByRole("button", { name: /今すぐ回答/ })).toBeTruthy();
+  });
+
+  it("「通常の議事録」に戻すと、面接の回答の欄は消える", () => {
+    renderPage();
+    const kind = within(screen.getByRole("group", { name: "種類" }));
+    fireEvent.click(kind.getByRole("button", { name: "面接" }));
+    fireEvent.click(kind.getByRole("button", { name: "通常の議事録" }));
+    expect(screen.queryByRole("region", { name: "面接の回答" })).toBeNull();
+    expect(kind.getByRole("button", { name: "通常の議事録" }).getAttribute("aria-pressed")).toBe("true");
   });
 
   it("リハーサル欄から送ると、2段の回答が出る。J キーで作り直せる", async () => {
@@ -48,7 +60,7 @@ describe("録音画面の面接モード", () => {
     });
     vi.stubGlobal("fetch", fetchMock);
     renderPage();
-    fireEvent.change(screen.getByLabelText("種類"), { target: { value: "一次面接" } });
+    fireEvent.click(within(screen.getByRole("group", { name: "種類" })).getByRole("button", { name: "面接" }));
     fireEvent.change(screen.getByLabelText(/リハーサル/), { target: { value: "強みを教えてください" } });
     fireEvent.click(screen.getByRole("button", { name: "面接官として送る" }));
 

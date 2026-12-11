@@ -20,7 +20,7 @@ import { useNavigate } from "react-router-dom";
 import ChatGptLink from "../components/ChatGptLink";
 import InterviewPanel from "../components/InterviewPanel";
 import { useInterviewAssist } from "../hooks/useInterviewAssist";
-import { SESSION_LABELS, useLiveSession, type LiveSessionHooks } from "../hooks/useLiveSession";
+import { useLiveSession, type LiveSessionHooks } from "../hooks/useLiveSession";
 import { isInterviewLabel } from "../lib/interview/settings";
 import { formatTime } from "../lib/format";
 import { AUTO } from "../lib/speech/devices";
@@ -52,6 +52,16 @@ function useElapsed(active: boolean): string {
 const OTHER_MODE_CHOICES: { mode: OtherSourceMode; text: string }[] = [
   { mode: "device", text: "通常" },
   { mode: "display", text: "会社のPC用" },
+];
+
+/**
+ * 種類は「通常の議事録」と「面接」の2択にする。以前は文字を打つ欄で、面接モードにするには
+ * 毎回「面接」と打つ必要があり、面接の直前に切り替え忘れが起きやすかった。
+ * label の値そのものは今まで通り（履歴の種類の表示と、面接かどうかの判定に使う）。
+ */
+const SESSION_KIND_CHOICES: { label: string; text: string; interview: boolean }[] = [
+  { label: "打ち合わせ", text: "通常の議事録", interview: false },
+  { label: "面接", text: "面接", interview: true },
 ];
 
 /** 話者ごとの色。線の色にも使うので、変数名そのものも返す。 */
@@ -180,22 +190,29 @@ export default function RecordPage() {
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-2">
-              <label className="text-xs text-faint" htmlFor="session-label">
+              <span className="text-xs text-faint" id="session-kind-title">
                 種類
-              </label>
-              <input
-                id="session-label"
-                list="session-label-presets"
-                className="w-40 rounded-lg border border-line bg-raised px-3 py-1.5 text-center text-sm text-ink outline-none transition-colors focus:border-self"
-                value={live.label}
-                onChange={(event) => live.setLabel(event.target.value)}
-                disabled={finishing}
-              />
-              <datalist id="session-label-presets">
-                {SESSION_LABELS.map((preset) => (
-                  <option key={preset} value={preset} />
+              </span>
+              <div
+                role="group"
+                aria-labelledby="session-kind-title"
+                className="inline-flex rounded-xl border border-line bg-raised p-1"
+              >
+                {SESSION_KIND_CHOICES.map(({ label, text, interview }) => (
+                  <button
+                    key={label}
+                    type="button"
+                    aria-pressed={interviewMode === interview}
+                    disabled={finishing}
+                    onClick={() => live.setLabel(label)}
+                    className={`rounded-lg px-3.5 py-1.5 text-sm font-semibold transition-colors disabled:opacity-60 ${
+                      interviewMode === interview ? "bg-self text-white shadow-card" : "text-muted hover:text-ink"
+                    }`}
+                  >
+                    {text}
+                  </button>
                 ))}
-              </datalist>
+              </div>
               <span className="rounded-full border border-line px-2.5 py-1 text-[11px] text-faint">
                 {live.speechLabel}
               </span>
